@@ -1,0 +1,53 @@
+<section id="documentsContainer">
+    <div class="docs-header">
+        <h2>Documents</h2>
+        <button id="uploadBtn" class="upload-btn">Upload File</button>
+    </div>
+    <div class="scroll-container">
+        <table id="docsTable">
+            <thead>
+                <tr>
+                    <th>File Name</th>
+                    <th>Type</th>
+                    <th>Category</th>
+                    <th>Date</th>
+                    <th>Size</th>
+                </tr>
+            </thead>
+            <tbody>
+                </tbody>
+        </table>
+    </div>
+</section>
+
+<div id="uploadModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Upload Files</h3>
+            <span id="closeModal">&times;</span>
+        </div>
+        <form id="dragUploadForm">
+            <input type="file" id="modalUploadInput" style="display:none;" />
+            <div id="dropzonePane">
+                <div id="dropzone" class="dropzone">
+                    <i class="fa-solid fa-cloud-arrow-up cloud-icon"></i>
+                    <p class="dropzone-text">Drag & drop files here or <span id="browseFiles">browse</span></p>
+                    <div id="fileFormatMsg">PDF, JPEG, PNG, DOCX up to 5MB</div>
+                    <div id="selectedFile" class="selected-file"></div>
+                </div>
+            </div>
+            <div id="categoryLabelsContainer">
+                <label class="category-label" data-value="tenth">10th Marksheet</label>
+                <label class="category-label" data-value="twelfth">12th Marksheet</label>
+                <label class="category-label" data-value="tc">TC</label>
+                <label class="category-label" data-value="community">Community Certificate</label>
+                <label class="category-label" data-value="others">Others</label>
+                <input type="hidden" id="categorySelect" name="docType" required />
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="modalCancelBtn" class="cancel-btn">Cancel</button>
+                <button type="submit" id="modalUploadBtn" class="upload-btn" disabled>Upload</button>
+            </div>
+        </form>
+    </div>
+</div>

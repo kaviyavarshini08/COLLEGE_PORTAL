@@ -1,0 +1,55 @@
+<div class="profile-dashboard">
+    <button id="editBtn" class="edit-profile-btn">Edit</button>
+    <div class="profile-card-block">
+        <div class="profile-photo-card">
+            <img id="studentPhoto" src="default-photo.jpg" alt="Student Photo" />
+            <input type="file" id="photoInput" accept="image/*" style="display:none" />
+        </div>
+        <button id="uploadPhotoBtn" class="upload-photo-btn">Upload Photo</button>
+    </div>
+    <div class="profile-form-block">
+        <h2>Profile Information</h2>
+        <form class="profile-info-form">
+            <div class="profile-grid">
+                <div>
+                    <label>Fullname</label>
+                    <input type="text" id="fullname" readonly />
+                </div>
+                <div>
+                    <label>Date Of Birth</label>
+                    <input type="date" id="dob" readonly />
+                </div>
+                <div>
+                    <label>Course Enrolled</label>
+                    <input type="text" id="course" readonly />
+                </div>
+                <div>
+                    <label>Phone Number</label>
+                    <input type="number" id="phone_number" readonly />
+                </div>
+                <div>
+                    <label>Email (required)</label>
+                    <input type="email" id="email" readonly />
+                </div>
+                <div>
+                    <label>Address</label>
+                    <input type="text" id="address" readonly />
+                </div>
+                <div>
+                    <label>Previous School</label>
+                    <input type="text" id="previousSchool" readonly />
+                </div>
+                <div>
+                    <label>Marks Percentage</label>
+                    <input type="text" id="marksPercentage" readonly />
+                </div>
+                <div style="grid-column: 2;">
+                    <div class="profile-form-buttons">
+                        <button type="button" id="profileCancelBtn" style="display:none;">Cancel</button>
+                        <button type="button" id="saveBtn" style="display:none;" disabled>Save</button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,1462 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin Dashboard</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+
+
+    }
+
+    .flex-wrapper {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+
+    }
+
+    #sidebar {
+      width: 280px;
+      position: relative;
+      background-color: #2c3e50;
+      color: white;
+      padding: 10px;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      transition: width 0.3s ease;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    #sidebar h2 {
+      margin-top: 0;
+      margin-bottom: 30px;
+      font-weight: 700;
+    }
+
+    #sidebar ul {
+      list-style: none;
+      padding-left: 0;
+      margin: 0;
+      flex-grow: 1;
+    }
+
+    #sidebar li {
+      padding: 12px 10px;
+      cursor: pointer;
+      border-radius: 4px;
+      margin-bottom: 10px;
+      font-weight: 600;
+      user-select: none;
+    }
+
+    #sidebar li.active,
+    #sidebar li:hover {
+      background-color: #34495e;
+    }
+
+    #admissionSubmenu {
+      display: none;
+      margin-top: 10px;
+      padding-left: 16px;
+    }
+
+    #admissionSubmenu.open {
+      display: block;
+    }
+
+    #admissionsParent.active>span,
+    #studentDetails.active {
+      font-weight: 700;
+      color: #0696f9;
+    }
+
+    #admissionSubmenu li.active {
+      font-weight: 700;
+      color: #0277cc;
+    }
+
+
+
+    #logout {
+      align-self: flex-start;
+      margin-top: auto;
+      padding: 12px 28px;
+      font-size: 1.05rem;
+      color: #fff;
+      background: #069af3;
+      border: none;
+      border-radius: 9px;
+      cursor: pointer;
+      box-shadow: 0 2px 14px rgba(6, 154, 243, 0.35);
+      transition: background-color 0.25s ease;
+    }
+
+    #logout:hover {
+      background: #027dcc;
+    }
+
+    #content {
+      flex-grow: 1;
+      padding: 32px;
+      background: #fff;
+      position: relative;
+      min-height: 100vh;
+      /* This is the problem line */
+      overflow-y: auto;
+      box-sizing: border-box;
+      transition: margin-left 0.3s ease;
+    }
+
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+
+      background: #fff;
+      border-radius: 12px;
+
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.07);
+    }
+
+    th,
+    td {
+      padding: 12px 10px;
+      border: 1px solid #eaeaea;
+      text-align: left;
+    }
+
+    th {
+      background: #2980b9;
+      color: white;
+      font-weight: 700;
+    }
+
+    tr {
+      cursor: pointer;
+    }
+
+    tr:hover {
+      background: #f0f6ff;
+    }
+
+
+
+    #content.collapsed {
+      margin-left: 0;
+    }
+
+
+    #sidebar.collapsed .sidebar-header h2 {
+
+      display: none;
+    }
+
+    #sidebar.collapsed #logout {
+      display: none;
+    }
+
+    #sidebar.collapsed>div:not(.sidebar-header):not(#logout) {
+      display: none;
+    }
+
+    #sidebar.collapsed ul li span {
+      display: none;
+    }
+
+
+    #sidebar.collapsed ul li {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 18px 0;
+    }
+
+    #sidebar.collapsed ul li i {
+
+      font-size: 22px;
+      margin: 0;
+    }
+
+
+    #sidebar.collapsed {
+      width: 56px;
+      min-width: 56px;
+      padding: 12px 0;
+    }
+
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 15px;
+    }
+
+
+    #sidebar ul li i {
+      margin-right: 12px;
+      font-size: 18px;
+      vertical-align: middle;
+    }
+
+
+    #sidebarToggle {
+      position: static;
+      width: 30px;
+      height: 30px;
+      background: #2c3e50;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: 24px;
+      padding: 0;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-left: 15px;
+    }
+
+    .table-container {
+      max-height: 540px;
+      overflow-y: auto;
+
+      overflow-x: auto;
+
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.07);
+
+    }
+
+    .table-container table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    .table-container th,
+    .table-container td {
+      padding: 16px 10px;
+      border: 1px solid #eaeaea;
+      text-align: left;
+      word-break: break-word;
+    }
+
+    .table-container th {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: #2980b9;
+      color: #fff;
+    }
+
+    .table-container th:first-child {
+      border-top-left-radius: 12px;
+    }
+
+    .table-container th:last-child {
+      border-top-right-radius: 12px;
+    }
+
+
+
+    #studentDetailsTable tbody tr:hover,
+    #studentDetailsTable tbody tr:focus,
+    #studentDetailsTable tbody tr.selected {
+      background-color: transparent !important;
+      outline: none !important;
+    }
+
+
+    .right-panel .panel-content,
+    #editPanel .panel-content {
+      flex-grow: 1;
+      padding: 30px 32px;
+      background: #fff;
+      overflow-y: auto;
+      max-height: calc(100vh - 80px);
+      scrollbar-width: thin;
+      scrollbar-color: #bdbdbd #fff;
+      scrollbar-gutter: stable;
+      position: relative;
+    }
+
+
+    .right-panel .panel-content::-webkit-scrollbar,
+    #editPanel .panel-content::-webkit-scrollbar {
+      width: 8px;
+      background: #fff;
+    }
+
+    .right-panel .panel-content::-webkit-scrollbar-thumb,
+    #editPanel .panel-content::-webkit-scrollbar-thumb {
+      background: #bdbdbd;
+      border-radius: 4px;
+    }
+
+
+
+
+    .right-panel label,
+    #editPanel label {
+      font-size: 1.08em;
+      min-width: 140px;
+      white-space: nowrap;
+      margin-bottom: 10px;
+      font-weight: 600;
+      color: #394047;
+      letter-spacing: 0.03em;
+      margin-top: 0;
+      display: block;
+    }
+
+
+
+
+    .right-panel input[type="text"],
+    .right-panel input[type="email"],
+    .right-panel input[type="date"],
+    .right-panel select,
+    #editPanel input[type="text"],
+    #editPanel input[type="email"],
+    #editPanel input[type="date"],
+    #editPanel select {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 1em;
+      box-sizing: border-box;
+      border: 1.5px solid #ccd0d5;
+      color: #616770;
+      cursor: text;
+
+      margin-bottom: 6px;
+      background: #f9fafb;
+      transition: border-color 0.3s ease;
+    }
+
+
+    .right-panel input[readonly],
+    #editPanel input[readonly] {
+      background: #f9fafb;
+      border: 1.5px solid #ccd0d5;
+      color: #616770;
+      cursor: default;
+    }
+
+
+    .right-panel input[type="text"]:focus,
+    .right-panel input[type="email"]:focus,
+    .right-panel input[type="date"]:focus,
+    .right-panel select:focus,
+    #editPanel input[type="text"]:focus,
+    #editPanel input[type="email"]:focus,
+    #editPanel input[type="date"]:focus,
+    #editPanel select:focus {
+      border-color: #394047;
+      outline: none;
+      box-shadow: 0 0 5px rgba(57, 64, 71, 0.5);
+    }
+
+
+    .right-panel .actions,
+    #editPanel .actions {
+      position: sticky;
+      bottom: 0;
+      background: #fff;
+      z-index: 10;
+      display: flex;
+      justify-content: flex-end;
+      gap: 20px;
+      padding: 20px 20px;
+      box-shadow: 0 -1px 0 #eee;
+      height: 50px;
+    }
+
+
+    .right-panel button,
+    #editPanel button {
+      border: none;
+      border-radius: 8px;
+      padding: 5px 24px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      background: transparent;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+      color: inherit;
+    }
+
+    .right-panel .btn-cancel,
+    #editPanel .btn-cancel {
+      background-color: #ff5349;
+      color: white;
+    }
+
+    .right-panel .btn-cancel:hover,
+    #editPanel .btn-cancel:hover {
+      background-color: #ff5359;
+    }
+
+    .right-panel .btn-save,
+    #editPanel .btn-save {
+      background-color: #0696f9;
+      color: white;
+    }
+
+    .right-panel .btn-save:hover,
+    #editPanel .btn-save:hover {
+      background-color: #0277cc;
+    }
+
+    .right-panel,
+    #editPanel,
+    #documentsPanel {
+      position: fixed;
+      top: 0;
+      right: -650px;
+      width: 650px;
+      height: 100vh;
+      background: #fff;
+      box-shadow: -2px 0 5px rgba(0, 0, 0, 0.3);
+      box-sizing: border-box;
+      overflow-y: auto;
+      transition: right 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      z-index: 1200;
+    }
+
+    .right-panel.open,
+    #editPanel.open,
+    #documentsPanel.open {
+      right: 0;
+    }
+
+    .right-panel .panel-header,
+    #editPanel .panel-header,
+    #documentsPanel .panel-header {
+      position: sticky;
+      top: 0;
+      z-index: 1201;
+      background: #fff;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 32px;
+      box-shadow: 0 1px 0 #eee;
+      font-size: 20px;
+      font-weight: 700;
+      color: #394047;
+      letter-spacing: 0.03em;
+      user-select: none;
+    }
+
+
+    .right-panel .close-btn,
+    #editPanel .close-btn,
+    #documentsPanel .close-btn {
+      font-size: 34px;
+      font-weight: bold;
+      color: #ff5349;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      outline: none !important;
+      cursor: pointer;
+      user-select: none;
+      padding: 0 !important;
+      margin: 0 !important;
+      line-height: 2;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Header for the main content area */
+    .content-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      /* This ensures consistent spacing for both tables */
+    }
+
+    #content-title {
+      margin: 0;
+    }
+
+    /* Updated styles for filter controls */
+    #filterControls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    #filterControls select {
+      font-size: 1em;
+      padding: 8px 12px;
+      border-radius: 6px;
+      border: 1.5px solid #ccd0d5;
+      background-color: #f9fafb;
+      min-width: 250px;
+    }
+
+    #filterControls button {
+      padding: 9px 24px;
+      font-size: 1em;
+      font-weight: 600;
+      color: #fff;
+      background-color: #2980b9;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.25s ease;
+    }
+
+    #filterControls button:hover {
+      background-color: #3498db;
+    }
+
+    #statusControl,
+    #assignControl {
+      margin-top: 24px;
+      border-top: 1px solid #eee;
+      padding-top: 20px;
+    }
+
+    /* Styling for the details container inside the right panel */
+    .details {
+      display: grid;
+      grid-template-columns: 190px 1fr;
+      /* Increased width for more space */
+      gap: 18px 12px;
+      margin-top: 20px;
+      align-items: center;
+    }
+
+    /* Styling for the label divs */
+    .details label {
+      font-weight: 600;
+      color: #4a5568;
+      text-align: left;
+      font-size: 1.05em;
+    }
+
+    /* Styling for the value divs */
+    .details .value {
+      color: #1a202c;
+      word-break: break-all;
+    }
+
+    /* Hides submenu icons when sidebar is collapsed */
+    #sidebar.collapsed #admissionSubmenu {
+      display: none !important;
+    }
+
+    /* Styles for action buttons in student details table */
+    .action-buttons {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .action-buttons button {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 16px;
+      padding: 5px 8px;
+      border-radius: 5px;
+      transition: background-color 0.2s;
+    }
+
+    .action-buttons .preview-docs-btn {
+      color: #2980b9;
+      /* Blue */
+    }
+
+    .action-buttons .preview-docs-btn:hover {
+      background-color: #eaf5ff;
+    }
+
+    .action-buttons .edit-btn {
+      color: #f39c12;
+      /* Orange */
+    }
+
+    .action-buttons .edit-btn:hover {
+      background-color: #fef5e7;
+    }
+
+    /* Styles for the documents list in the documents panel */
+    #documentsContainer .document-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 10px;
+      border-bottom: 1px solid #eee;
+      font-size: 1.05em;
+    }
+
+    #documentsContainer .document-item:last-child {
+      border-bottom: none;
+    }
+
+    #documentsContainer .document-name {
+      font-weight: 600;
+      color: #333;
+    }
+
+    #documentsContainer .view-link {
+      text-decoration: none;
+      color: #fff;
+      background-color: #2980b9;
+      padding: 8px 16px;
+      border-radius: 5px;
+      font-weight: 600;
+      transition: background-color 0.2s;
+    }
+
+    #documentsContainer .view-link:hover {
+      background-color: #3498db;
+    }
+
+    #documentsContainer .loading,
+    #documentsContainer .no-documents {
+      text-align: center;
+      padding: 40px;
+      font-size: 1.1em;
+      color: #777;
+    }
+
+    #documentsContainer .loading i {
+      margin-right: 8px;
+      animation: spin 1.5s linear infinite;
+    }
+
+    @keyframes spin {
+      0% {
+        transform: rotate(0deg);
+      }
+
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="flex-wrapper">
+
+
+    <nav id="sidebar">
+      <div class="sidebar-header" style="display: flex; align-items: center; justify-content: space-between;">
+        <h2 style="margin: 0;">Admin Dashboard</h2>
+        <button id="sidebarToggle" aria-label="Toggle Sidebar">☰</button>
+      </div>
+      <div style="height: 32px;"></div>
+
+
+      <ul>
+        <li id="admissionsParent">
+          <i class="fa-solid fa-folder fa"></i>
+          <span>Admissions</span>
+          <ul id="admissionSubmenu" style="margin-top:10px; padding-left:16px;">
+            <li id="pending"><i class="fa-solid fa-person-circle-question"></i><span>Pending Applications</span></li>
+            <li id="waiting"><i class="fa-solid fa-user-clock"></i><span>Waiting Students</span></li>
+            <li id="approved"><i class="fa-solid fa-person-circle-check"></i><span>Approved Students</span></li>
+            <li id="rejected"><i class="fa-solid fa-person-circle-xmark"></i><span>Rejected Students</span></li>
+          </ul>
+        </li>
+        <li id="studentDetails">
+          <i class="fa-solid fa-users"></i>
+          <span>Student Details</span>
+        </li>
+      </ul>
+
+      <div id="logout">Logout</div>
+    </nav>
+
+    <main id="content">
+      <div class="content-header">
+        <h2 id="content-title">All Applications</h2>
+        <div id="filterControls" style="display: none;">
+          <select id="departmentFilter">
+            <option value="" disabled selected>Select Department</option>
+          </select>
+          <button id="searchBtn">Search</button>
+        </div>
+      </div>
+
+      <div id="applicationContainer">
+      </div>
+
+      <div id="studentDetailsContainer" style="display: none;">
+        <div class="table-container">
+          <table id="studentDetailsTable">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Department</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+    <div id="editPanel" class="right-panel" aria-hidden="true">
+      <div class="panel-header" role="banner">
+        <h2 id="editPanelName">Edit Student</h2>
+        <button class="close-btn" aria-label="Close" onclick="closeEditPanel()">×</button>
+      </div>
+      <div class="panel-content" role="dialog" aria-modal="true" aria-labelledby="editPanelName" tabindex="0">
+        <form id="editForm" class="profile-info-form">
+          <input type="hidden" id="editUserId" />
+          <label>Full Name</label>
+          <input type="text" id="editFullName" required />
+          <label>Email</label>
+          <input type="email" id="editEmail" required />
+          <label>Phone</label>
+          <input type="text" id="editPhone" />
+          <label>Department</label>
+          <select id="editDepartment" required>
+            <option value="">Select Department</option>
+            <option value="B.Tech Computer Science">B.Tech Computer Science</option>
+                        <option value="B.Tech Electronics">B.Tech Electronics</option>
+                        <option value="B.Tech Mechanical">B.Tech Mechanical</option>
+                        <option value="B.Tech Civil">B.Tech Civil</option>
+                        <option value="B.Tech Electrical">B.Tech Electrical</option>
+                        <option value="B.Tech Chemical">B.Tech Chemical</option>
+                        <option value="B.Tech Aerospace">B.Tech Aerospace</option>
+          </select>
+          <label>Date Of Birth</label>
+          <input type="date" id="editDOB" required />
+          <label>Address</label>
+          <input type="text" id="editAddress" required />
+          <label>Previous School</label>
+          <input type="text" id="editPreviousSchool" required />
+          <label>Marks Percentage</label>
+          <input type="text" id="editMarksPercentage" required />
+
+        </form>
+      </div>
+      <div class="actions" role="region" aria-label="Form actions">
+        <button type="button" class="btn-cancel" onclick="closeEditPanel()">Cancel</button>
+        <button type="submit" form="editForm" class="btn-save">Save</button>
+      </div>
+    </div>
+    <!-- Documents Panel -->
+    <div id="documentsPanel" class="right-panel" aria-hidden="true">
+      <div class="panel-header">
+        <h2 id="documentsPanelName">Student Documents</h2>
+        <button class="close-btn" aria-label="Close" onclick="closeDocumentsPanel()">×</button>
+      </div>
+      <div class="panel-content">
+        <div id="documentsContainer">
+        </div>
+      </div>
+    </div>
+
+
+
+
+  </div>
+
+  <section id="rightPanel" class="right-panel" aria-hidden="true">
+    <div class="panel-header" role="banner">
+      <h2 id="panelName"></h2>
+      <button class="close-btn" tabindex="0" role="button" aria-label="Close" onclick="closePanel()">×</button>
+    </div>
+
+    <div class="panel-content" role="dialog" aria-modal="true" aria-labelledby="panelName" tabindex="0">
+      <div id="panelDetails" class="details"></div>
+
+      <div id="statusControl" style="display:none;">
+        <label for="panelStatus">Status</label>
+        <select id="panelStatus" aria-describedby="statusHelp"></select>
+      </div>
+
+      <div id="assignControl" style="display:none;">
+        <label for="panelAssign">Assign Course</label>
+        <select id="panelAssign"></select>
+      </div>
+    </div>
+
+    <div class="actions" role="region" aria-label="Form actions">
+      <button class="btn-cancel" onclick="closePanel()">Cancel</button>
+      <button class="btn-save" onclick="save()">Save</button>
+    </div>
+  </section>
+
+
+  <script>
+    const token = localStorage.getItem("token");
+    let allStudents = [];
+
+    console.log("Token from localStorage:", token);
+    if (!token) {
+      alert("Authentication required");
+      location.href = "login.html";
+    }
+
+
+    // Update to include admission submenu and studentDetails link
+    const sidebarLinks = document.querySelectorAll("#admissionSubmenu li, #studentDetails");
+    let current = "pending";
+
+    // Logout Handler
+    document.getElementById("logout").addEventListener("click", () => {
+      localStorage.clear();
+      location.href = "login.html";
+    });
+
+    // Format date helper
+    function formatDate(dateStr) {
+      if (!dateStr) return "-";
+      const dateObj = new Date(dateStr);
+      const day = String(dateObj.getDate()).padStart(2, "0");
+      const month = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const year = dateObj.getFullYear();
+      return `${day}-${month}-${year}`;
+    }
+
+    // Sidebar click listeners updated
+    sidebarLinks.forEach((el) => {
+      el.addEventListener("click", (event) => {
+        // Stop the click from also triggering the parent 'admissionsParent' listener
+        event.stopPropagation();
+        navigateTo(el.id);
+      });
+    });
+    document.getElementById("admissionsParent").addEventListener("click", () => {
+      const sidebar = document.getElementById("sidebar");
+
+      // Check if the sidebar is currently collapsed
+      if (sidebar.classList.contains("collapsed")) {
+        // If it is, navigate directly to the "Pending Applications" view
+        navigateTo("pending");
+      } else {
+        // If it's not collapsed, just open or close the submenu as before
+        const submenu = document.getElementById("admissionSubmenu");
+        submenu.classList.toggle("open");
+      }
+    });
+
+
+
+    function setActive(id) {
+      const admissionParent = document.getElementById("admissionsParent");
+      if (admissionParent) admissionParent.classList.remove("active");
+
+      sidebarLinks.forEach((el) => el.classList.remove("active"));
+
+      const clickedElement = document.getElementById(id);
+      if (clickedElement) clickedElement.classList.add("active");
+
+      // Highlight admissionParent if any admission submenu is active
+      if (['pending', 'waiting', 'approved', 'rejected'].includes(id) && admissionParent) {
+        admissionParent.classList.add("active");
+      }
+    }
+
+
+
+    // Load filtered applications (existing function)
+    async function loadApplications(filter) {
+      document.getElementById("content-title").textContent = {
+        pendingApps: "Pending Applications",
+        waiting: "Waiting Students",
+        approved: "Approved Students",
+        rejected: "Rejected Students",
+      }[filter] || "Applications";
+
+      try {
+        const res = await fetch("http://localhost:5000/api/admin/applications", {
+          headers: { Authorization: "Bearer " + token }
+        });
+
+        if (!res.ok) throw new Error("Failed to fetch data: " + res.status);
+
+        let data = await res.json();
+
+        switch (filter) {
+          case "pending":
+            data = data.filter(x => x.application_status === "Pending");
+            break;
+          case "waiting":
+            data = data.filter(x => x.application_status === "Waiting");
+            break;
+          case "approved":
+            data = data.filter(x => x.application_status === "Approved");
+            break;
+          case "rejected":
+            data = data.filter(x => x.application_status === "Rejected");
+            break;
+        }
+
+        renderTable(data);
+      } catch (e) {
+        console.error(e);
+        document.getElementById("applicationContainer").innerHTML = `<p>Error loading data: ${e.message}</p>`;
+      }
+    }
+
+    // Render application table (existing)
+    function renderTable(data) {
+      if (!data.length) {
+        document.getElementById("applicationContainer").innerHTML = "<p>No records found</p>";
+        return;
+      }
+
+      let html =
+        `<div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Phone</th>
+              <th>Course Preference 1</th>
+              <th>Course Preference 2</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>`;
+
+      data.forEach((d) => {
+        html += `<tr onclick='openPanel(${JSON.stringify(d).replace(/'/g, "&apos;")})' style="cursor:pointer;">
+          <td>${d.first_name} ${d.last_name}</td><td>${d.email}</td><td>${d.phone_number || "-"}</td>
+          <td>${d.course_preference_1 || "-"}</td><td>${d.course_preference_2 || "-"}</td><td>${d.application_status}</td>
+        </tr>`;
+      });
+
+      html += "</tbody></table></div>";
+      document.getElementById("applicationContainer").innerHTML = html;
+    }
+
+    // Student details section handlers below
+
+    // Show student details section, hide applications section
+    function showStudentDetailsSection() {
+      document.getElementById("studentDetailsContainer").style.display = "block";
+      document.getElementById("applicationContainer").style.display = "none";
+      document.getElementById("content-title").textContent = "Student Details";
+      document.getElementById("filterControls").style.display = "flex";
+      populateDepartments();
+      // Render the initial message
+      renderStudentDetailsTable(null);
+    }
+    function renderStudentDetailsTable(students) {
+      const tbody = document.getElementById("studentDetailsTable").querySelector("tbody");
+      tbody.innerHTML = ""; // clear existing rows
+
+      if (students === null) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#777; padding: 32px 0;">Please select a department to view students.</td></tr>`;
+        return;
+      }
+
+      if (students.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;">No students found for the selected department.</td></tr>`;
+        return;
+      }
+
+      // Create all HTML rows first, then add to the DOM once. This is much faster.
+      const rowsHtml = students.map(student => {
+        // Escape quotes in the student name and stringify the whole object for the data attributes
+        const safeStudentName = student.full_name.replace(/"/g, '&quot;');
+        const studentJsonString = JSON.stringify(student).replace(/'/g, '&apos;');
+
+        return `
+      <tr>
+        <td>${student.full_name || '-'}</td>
+        <td>${student.email || '-'}</td>
+        <td>${student.phone_number || '-'}</td>
+        <td>${student.course_applied || '-'}</td>
+        <td style="text-align:center;">
+          <div class="action-buttons">
+            <button class="preview-docs-btn" 
+                    data-userid="${student.user_id || student.application_id}" 
+                    data-name="${safeStudentName}" 
+                    title="Preview Documents">
+              <i class="fas fa-eye"></i>
+              <span>Docs</span>
+            </button>
+            <button class="edit-btn" 
+                    data-student='${studentJsonString}' 
+                    title="Edit Student">
+              <i class="fas fa-edit"></i>
+            </button>
+          </div>
+        </td>
+      </tr>`;
+      }).join('');
+
+      tbody.innerHTML = rowsHtml;
+    }
+
+    // Populate department filter dropdown (can be made dynamic)
+    async function populateDepartments() {
+      // Example static departments, replace with API call if available
+      const departments = [
+        "B.Tech Computer Science",
+        "B.Tech Electronics",
+        "B.Tech Mechanical",
+        "B.Tech Civil",
+        "B.Tech Electrical",
+        "B.Tech Chemical",
+        "B.Tech Aerospace"
+      ];
+
+      const select = document.getElementById("departmentFilter");
+      select.innerHTML = '<option value="">Select Department</option>' + departments.map(dep => `<option value="${dep}">${dep}</option>`).join('');
+    }
+    // After populateDepartments function
+
+    // Search Button Click Handler with Debug Logs and Robust Filtering
+    document.getElementById("searchBtn").addEventListener("click", async function () {
+      const selectedDept = document.getElementById("departmentFilter").value;
+      if (!selectedDept) {
+        alert("Please select a department");
+        return;
+      }
+
+      try {
+        const res = await fetch(`http://localhost:5000/api/admin/approved-students-by-course?course=${encodeURIComponent(selectedDept)}`, {
+          headers: { Authorization: "Bearer " + token }
+        });
+
+        if (!res.ok) throw new Error("Failed to fetch filtered students: " + res.status);
+
+        const filteredStudents = await res.json();
+        renderStudentDetailsTable(filteredStudents);
+
+      } catch (err) {
+        console.error("Error fetching students:", err);
+        renderStudentDetailsTable([]);
+      }
+    });
+
+
+
+
+
+
+
+
+
+
+
+    // Existing openPanel, closePanel, save functions below (no change needed, just reuse)
+
+    function openPanel(student) {
+      document.getElementById("rightPanel").classList.add("open");
+
+      // 1. Set the header title to "Admission Details"
+      document.getElementById("panelName").textContent = "Admission Details";
+
+      const details = document.getElementById("panelDetails");
+      const statusControl = document.getElementById("statusControl");
+      const assignControl = document.getElementById("assignControl");
+      const statusSelect = document.getElementById("panelStatus");
+      const assignSelect = document.getElementById("panelAssign");
+      const actions = document.querySelector("#rightPanel .actions");
+
+      details.innerHTML = "";
+
+      // 2. This function now creates <label> tags for consistency
+      const addRow = (label, value) => {
+        details.innerHTML += `<label>${label}</label><div class="value">${value}</div>`;
+      };
+
+      addRow("Name", `${student.first_name} ${student.last_name}`);
+      addRow("Email", student.email);
+      addRow("Phone", student.phone_number || "-");
+      addRow("Date of Birth", formatDate(student.dob));
+      addRow("Gender", student.gender || "-");
+      addRow("Address", student.address || "-");
+      addRow("Previous School", student.previous_school || "-");
+      addRow("Marks Percentage", student.marks_percentage || "-");
+      addRow("Course Preference 1", student.course_preference_1 || "-");
+      addRow("Course Preference 2", student.course_preference_2 || "-");
+
+      if (student.application_status === "Pending") {
+        statusControl.style.display = "block";
+        assignControl.style.display = "none";
+        actions.style.display = "flex";
+
+        statusSelect.innerHTML = `
+      <option value="" disabled selected>Select</option>
+      <option value="Waiting">Waiting</option>
+      <option value="Approved">Approve</option>
+      <option value="Rejected">Reject</option>
+    `;
+
+        if (["Waiting", "Approved", "Rejected"].includes(student.application_status)) {
+          statusSelect.value = student.application_status;
+        } else {
+          statusSelect.value = "";
+        }
+
+        assignSelect.innerHTML = `
+      <option value="" disabled selected>Select</option>
+      <option value="${student.course_preference_1}">${student.course_preference_1}</option>
+      <option value="${student.course_preference_2}">${student.course_preference_2}</option>`;
+
+        assignSelect.value = student.assigned_course || "";
+
+        statusSelect.onchange = () => {
+          if (statusSelect.value === "Approved") {
+            assignControl.style.display = "block";
+          } else {
+            assignControl.style.display = "none";
+            assignSelect.value = "";
+          }
+        };
+      } else if (student.application_status === "Waiting") {
+        statusControl.style.display = "block";
+        assignControl.style.display = "none";
+        actions.style.display = "flex";
+
+        statusSelect.innerHTML = `
+      <option value="" disabled selected>Select</option>
+      <option value="Approved">Approve</option>
+      <option value="Rejected">Reject</option>
+    `;
+
+        statusSelect.value = ["Approved", "Rejected"].includes(student.application_status)
+          ? student.application_status
+          : "";
+
+        assignSelect.innerHTML = `
+      <option value="" disabled selected>Select</option>
+      <option value="${student.course_preference_1}">${student.course_preference_1}</option>
+      <option value="${student.course_preference_2}">${student.course_preference_2}</option>`;
+
+        assignSelect.value = student.assigned_course || "";
+
+        statusSelect.onchange = () => {
+          if (statusSelect.value === "Approved") {
+            assignControl.style.display = "block";
+          } else {
+            assignControl.style.display = "none";
+            assignSelect.value = "";
+          }
+        };
+      } else {
+        statusControl.style.display = "none";
+        assignControl.style.display = "none";
+        actions.style.display = "none";
+
+        addRow("Status", student.application_status);
+        if (student.application_status === "Approved") {
+          addRow("Assigned Course", student.assigned_course || "-");
+        }
+      }
+
+      // Save current student id for update requests
+      window.selectedStudentId = student.application_id;
+    }
+
+    function closePanel() {
+      document.getElementById("rightPanel").classList.remove("open");
+    }
+
+    async function save() {
+      const statusSelect = document.getElementById("panelStatus");
+      const assignSelect = document.getElementById("panelAssign");
+
+      const status = statusSelect.value;
+      const assignedCourse = assignSelect.value;
+
+      if (!status) {
+        alert("Please select a status");
+        return;
+      }
+      if (status === "Approved" && !assignedCourse) {
+        alert("Please select a course");
+        return;
+      }
+
+      try {
+        const res = await fetch("http://localhost:5000/api/admin/set-status", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: "Bearer " + token,
+          },
+          body: JSON.stringify({
+            application_id: window.selectedStudentId,
+            application_status: status,
+            assigned_course: assignedCourse,
+          }),
+        });
+
+        const data = await res.json();
+
+        if (res.ok) {
+          alert(data.message || "Update successful");
+          closePanel();
+          loadApplications(current);
+        } else {
+          alert(data.message || "Update failed");
+        }
+      } catch (e) {
+        console.error(e);
+        alert("Error sending data");
+      }
+    }
+    function navigateTo(viewId) {
+      current = viewId;
+      setActive(current);
+
+      if (current === "studentDetails") {
+        showStudentDetailsSection();
+      } else {
+        // Show the applications view and hide the student details view
+        document.getElementById("studentDetailsContainer").style.display = "none";
+        document.getElementById("applicationContainer").style.display = "block";
+        document.getElementById("filterControls").style.display = "none";
+        loadApplications(current);
+      }
+    }
+
+
+
+
+
+
+
+
+    // Edit student handler to open edit panel
+    // Open and populate edit panel
+    async function editStudent(student) {
+      const userId = student.user_id || student.application_id; // use correct id field
+
+      try {
+        const res = await fetch(`http://localhost:5000/api/admin/student/${userId}`, {
+          headers: { Authorization: "Bearer " + token },
+        });
+        if (!res.ok) {
+          alert("Failed to fetch student details");
+          return;
+        }
+        const data = await res.json();
+
+        const panel = document.getElementById("editPanel");
+        panel.style.display = "flex";
+        panel.classList.add("open");
+
+        document.getElementById("editUserId").value = userId;
+        document.getElementById("editFullName").value = data.full_name || "";
+        document.getElementById("editEmail").value = data.email || "";
+        document.getElementById("editPhone").value = data.phone_number || "";
+        document.getElementById("editDepartment").value = data.course_applied || "";
+        document.getElementById("editDOB").value = data.dob ? new Date(data.dob).toISOString().slice(0, 10) : "";
+        document.getElementById("editAddress").value = data.address || "";
+        document.getElementById("editPreviousSchool").value = data.previous_school || "";
+        document.getElementById("editMarksPercentage").value = data.marks_percentage || "";
+      } catch (e) {
+        console.error("Error loading student details:", e);
+        alert("Error loading student details");
+      }
+    }
+    function openEditPanel(student) {
+      const panel = document.getElementById("editPanel");
+      panel.classList.add("open");
+      panel.setAttribute('aria-hidden', 'false');
+
+      // Populate the form with the student's data
+      document.getElementById("editUserId").value = student.user_id;
+      document.getElementById("editFullName").value = student.full_name || "";
+      document.getElementById("editEmail").value = student.email || "";
+      document.getElementById("editPhone").value = student.phone_number || "";
+      document.getElementById("editDepartment").value = student.course_applied || "";
+      // The .split('T')[0] ensures only the date part is used (YYYY-MM-DD)
+      document.getElementById("editDOB").value = student.dob ? student.dob.split('T')[0] : "";
+      document.getElementById("editAddress").value = student.address || "";
+      document.getElementById("editPreviousSchool").value = student.previous_school || "";
+      document.getElementById("editMarksPercentage").value = student.marks_percentage || "";
+    }
+
+
+
+
+    function closeDocumentsPanel() {
+      if (document.activeElement) {
+        document.activeElement.blur(); // Add this line
+      }
+      const panel = document.getElementById('documentsPanel');
+      panel.classList.remove('open');
+      panel.setAttribute('aria-hidden', 'true');
+    }
+
+    function closeEditPanel() {
+      if (document.activeElement) {
+        document.activeElement.blur(); // Add this line
+      }
+      const panel = document.getElementById('editPanel');
+      panel.classList.remove('open');
+      panel.setAttribute('aria-hidden', 'true');
+    }
+
+
+    // Save edited student details
+    async function saveStudentDetails() {
+      const userId = document.getElementById('editUserId').value;
+      const updatedStudent = {
+        user_id: userId,
+        full_name: document.getElementById('editFullName').value.trim(), // full name as a string
+        email: document.getElementById('editEmail').value.trim(),
+        phone_number: document.getElementById('editPhone').value.trim(),
+        applied_course: document.getElementById('editDepartment').value,
+        dob: document.getElementById('editDOB').value,
+        address: document.getElementById('editAddress').value,
+        previous_school: document.getElementById('editPreviousSchool').value,
+        marks_percentage: document.getElementById('editMarksPercentage').value
+      };
+
+      try {
+        const res = await fetch(`http://localhost:5000/api/admin/update-student/${userId}`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: 'Bearer ' + token
+          },
+          body: JSON.stringify(updatedStudent)
+        });
+        const data = await res.json();
+        if (res.ok) {
+          alert(data.message || "Student updated successfully");
+          closeEditPanel();
+
+          // Reload the filtered list after update!
+          const selectedDept = document.getElementById("departmentFilter").value;
+          const res2 = await fetch("http://localhost:5000/api/admin/approved-students", {
+            headers: { Authorization: "Bearer " + token }
+          });
+          allStudents = await res2.json();
+          const filtered = allStudents.filter(student =>
+            student.course_applied &&
+            student.course_applied.trim().toLowerCase() === selectedDept.trim().toLowerCase()
+          );
+          renderStudentDetailsTable(filtered);
+
+        } else {
+          alert(data.message || "Failed to update student");
+        }
+      } catch (e) {
+        console.error("Error saving student:", e);
+        alert("Error saving student details");
+      }
+    }
+    document.getElementById('studentDetailsTable').addEventListener('click', function (event) {
+      // Check if the "Edit Student" button was clicked
+      const editButton = event.target.closest('.edit-btn');
+      if (editButton) {
+        const studentData = JSON.parse(editButton.dataset.student);
+        openEditPanel(studentData);
+      }
+
+      // Check if the "Preview Documents" button was clicked
+      const docsButton = event.target.closest('.preview-docs-btn');
+      if (docsButton) {
+        const userId = docsButton.dataset.userid;
+        const studentName = docsButton.dataset.name;
+        openDocumentsPanel(userId, studentName);
+      }
+    });
+
+
+
+    // Hook form submit to save handler
+    document.getElementById('editForm').addEventListener('submit', e => {
+      e.preventDefault();
+      saveStudentDetails();
+    });
+    // admin.html
+
+    async function fetchAndDisplayDocuments(userId) {
+      const container = document.getElementById("documentsContainer");
+      container.innerHTML = `<div class="loading"><i class="fas fa-spinner"></i>Loading documents...</div>`;
+
+      try {
+        const res = await fetch(`http://localhost:5000/api/admin/student/${userId}/documents`, {
+          headers: { Authorization: "Bearer " + token }
+        });
+
+        if (!res.ok) {
+          throw new Error('Failed to fetch documents.');
+        }
+
+        const documents = await res.json();
+
+        if (documents.length === 0) {
+          container.innerHTML = `<div class="no-documents">No documents found for this student.</div>`;
+          return;
+        }
+
+        const documentsHtml = documents.map(doc => `
+    <div class="document-item">
+        <span class="document-name">${doc.document_type || doc.file_name}</span>
+        <a href="http://localhost:5000/${doc.file_url}" target="_blank" rel="noopener noreferrer" class="view-link">View</a>
+    </div>
+`).join('');
+
+        container.innerHTML = documentsHtml;
+      } catch (error) {
+        console.error('Error fetching documents:', error);
+        container.innerHTML = `<div class="no-documents">Could not load documents.</div>`;
+      }
+    }
+    function openDocumentsPanel(userId, studentName) {
+      const panel = document.getElementById("documentsPanel");
+      panel.classList.add("open");
+      panel.setAttribute('aria-hidden', 'false');
+      document.getElementById("documentsPanelName").textContent = `Documents for ${studentName}`;
+      fetchAndDisplayDocuments(userId); // This calls the function you added
+    }
+
+
+
+
+    window.onload = () => {
+      // Set the admission submenu visible initially by adding the 'open' class
+      document.getElementById("admissionSubmenu").classList.add("open");
+
+      // Load default applications and set active menu item
+      loadApplications(current);
+      setActive(current);
+
+      // Sidebar toggle button for collapsing sidebar
+      const sidebar = document.getElementById("sidebar");
+      const content = document.getElementById("content");
+      const toggleBtn = document.getElementById("sidebarToggle");
+      toggleBtn.addEventListener("click", () => {
+        sidebar.classList.toggle("collapsed");
+        content.classList.toggle("collapsed");
+      });
+    };
+
+  </script>
+
+</body>
+
+</html>

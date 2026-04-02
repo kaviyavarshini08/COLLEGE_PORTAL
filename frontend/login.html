@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>College Portal - Login</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet" />
+</head>
+
+<body>
+  <div class="page-background">
+    <div class="login-card">
+      <div class="left-panel">
+        <img src="clg.jpeg" alt="College Campus" class="bg-image" />
+        <div class="left-text">
+          <h1>College Portal</h1>
+          <p>Your gateway to academics and beyond</p>
+        </div>
+      </div>
+
+      <div class="right-panel">
+        <div class="form-box">
+          <div class="tab-buttons">
+            <button id="loginTab" class="active-tab">Login</button>
+            <button id="statusTab">Application Status</button>
+          </div>
+
+          <!-- Login Form -->
+          <div id="loginForm" class="tab-content">
+            <h2 class="welcome">Welcome</h2>
+            <p class="login-subtitle">Login with Email</p>
+            <form id="loginFormFields" novalidate>
+              <div class="input-row">
+                <div class="input-group">
+                  <input type="email" id="email" placeholder="Email ID" required />
+                </div>
+                <p id="email-error" class="form-error"></p>
+              </div>
+              <div class="input-row">
+                <div class="input-group">
+                  <input type="password" id="password" placeholder="Password" required />
+                </div>
+                <p id="password-error" class="form-error"></p>
+                <a href="#" class="forgot">Forgot your password?</a>
+              </div>
+              <button type="submit" class="login-btn" id="login-btn">Login</button>
+            </form>
+            <p class="signup-text">For Admissions: <a href="register.html">Register Now</a></p>
+          </div>
+
+          <!-- Application Status Form -->
+          <div id="statusForm" class="tab-content" style="display:none;">
+            <h2 class="welcome">Check Status</h2>
+            <p class="login-subtitle">Login with Email and Password</p>
+            <form id="checkStatusForm" novalidate>
+              <div class="input-row">
+                <div class="input-group">
+                  <input type="email" id="statusEmail" placeholder="Email ID" required />
+                </div>
+                <p id="statusEmail-error" class="form-error"></p>
+              </div>
+              <div class="input-row">
+                <div class="input-group">
+                  <input type="password" id="statusPassword" placeholder="Password" required />
+                </div>
+                <p id="statusPassword-error" class="form-error"></p>
+              </div>
+              <button type="submit" class="login-btn" id="checkStatusBtn">Check Status</button>
+            </form>
+            <p id="statusMsg" class="form-status-msg"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Tab switching logic
+    const loginTab = document.getElementById('loginTab');
+    const statusTab = document.getElementById('statusTab');
+    const loginForm = document.getElementById('loginForm');
+    const statusForm = document.getElementById('statusForm');
+
+    function showTab(tabId) {
+      document.querySelectorAll('.tab-content').forEach(div => { div.style.display = 'none'; });
+      document.getElementById(tabId).style.display = 'block';
+      if (tabId === 'loginForm') {
+        loginTab.classList.add('active-tab');
+        statusTab.classList.remove('active-tab');
+      } else {
+        statusTab.classList.add('active-tab');
+        loginTab.classList.remove('active-tab');
+      }
+    }
+    loginTab.onclick = () => showTab('loginForm');
+    statusTab.onclick = () => showTab('statusForm');
+    showTab('loginForm'); // Default tab
+
+    // Login form submit handler (unchanged)
+    document.getElementById('loginFormFields').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value.trim();
+      const emailError = document.getElementById('email-error');
+      const passwordError = document.getElementById('password-error');
+      emailError.textContent = "";
+      passwordError.textContent = "";
+      let valid = true;
+      if (!email) {
+        emailError.textContent = "Please enter your email";
+        valid = false;
+      }
+      if (!password) {
+        passwordError.textContent = "Please enter your password";
+        valid = false;
+      }
+      if (!valid) return;
+      try {
+        const response = await fetch("http://localhost:5000/api/auth/login", {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await response.json();
+        if (response.ok && data.user) {
+          if (data.requirePasswordChange) {
+            localStorage.setItem('user_id_for_password_change', data.user.id);
+            window.location.href = 'change_password.html';
+            return;
+          }
+          localStorage.setItem("token", data.token);
+          localStorage.setItem("role", data.user.role);
+          localStorage.setItem("user_id", data.user.id);
+          if (data.user.role === "admin") {
+            window.location.href = "admin.html";
+          } else if (data.user.role === "student") {
+            window.location.href = "student.html";
+          }
+        } else {
+          passwordError.textContent = data.message || "Login failed";
+        }
+      } catch (error) {
+        passwordError.textContent = "Server error. Please try again.";
+      }
+    });
+
+    // Application Status form submit handler with redirect
+    document.getElementById('checkStatusForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const email = document.getElementById('statusEmail').value.trim();
+      const password = document.getElementById('statusPassword').value.trim();
+      const emailError = document.getElementById('statusEmail-error');
+      const passwordError = document.getElementById('statusPassword-error');
+      const statusMsg = document.getElementById('statusMsg');
+      emailError.textContent = "";
+      passwordError.textContent = "";
+      statusMsg.textContent = "";
+      let valid = true;
+      if (!email) {
+        emailError.textContent = "Please enter your email";
+        valid = false;
+      }
+      if (!password) {
+        passwordError.textContent = "Please enter your password";
+        valid = false;
+      }
+      if (!valid) return;
+      statusMsg.style.color = "black";
+      statusMsg.textContent = "Checking...";
+      try {
+        const response = await fetch('http://localhost:5000/api/auth/application-status', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password }),
+        });
+        const data = await response.json();
+        if (data.success) {
+          localStorage.setItem('studentStatusData', JSON.stringify({
+            details: data.details,
+            applicationMessage: data.applicationMessage,
+            showLoginButton: data.showLoginButton
+          }));
+          window.location.href = 'student-status.html';
+        } else {
+          statusMsg.style.color = 'red';
+          statusMsg.textContent = data.message || 'Status not found.';
+        }
+      } catch (err) {
+        statusMsg.style.color = 'red';
+        statusMsg.textContent = 'Server error. Please try again.';
+      }
+    });
+  </script>
+</body>
+
+</html>

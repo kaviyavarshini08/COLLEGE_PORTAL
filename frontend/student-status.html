@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Application Status Details</title>
+  <style>
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: Arial, sans-serif;
+      background: #05a6f6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .status-container {
+      background: #fff;
+      border-radius: 20px;
+      width: 750px;
+      min-height: 550px;
+      box-sizing: border-box;
+      box-shadow: 0 6px 40px rgba(0, 0, 0, 0.15);
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      overflow: auto;
+      padding: 30px 40px;
+    }
+
+    h2 {
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .info-list {
+      margin-bottom: 3px;
+      color: #222;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      border: 1px solid #ddd;
+      border-radius: 12px;
+      padding: 20px;
+      background-color: #fafafa;
+      box-sizing: border-box;
+      min-height: 440px;
+      /* keep consistent height */
+    }
+
+    .info-list p {
+      display: flex;
+      margin: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid #eee;
+      align-items: center;
+      font-size: 1rem;
+    }
+
+    .info-list p:last-child {
+      border-bottom: none;
+    }
+
+    .info-list label {
+      font-weight: 700;
+      width: 180px;
+      color: #000;
+      flex-shrink: 0;
+      text-align: left;
+      padding-right: 15px;
+    }
+
+    .info-list span {
+      flex: 1;
+      color: #222;
+      word-break: break-word;
+      text-align: left;
+      padding-left: 10px;
+    }
+
+    #statusMessage {
+      width: 100%;
+      box-sizing: border-box;
+      margin: 20px 0 10px 0;
+      padding: 12px;
+      border-radius: 12px;
+      font-weight: 600;
+      text-align: center;
+      min-height: 48px;
+      transition: background 0.3s;
+      word-break: break-word;
+    }
+
+    #statusMessage.success {
+      background-color: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+
+    #statusMessage.pending,
+    #statusMessage.waiting {
+      background-color: #cce5ff;
+      color: #17529f;
+      border: 1px solid #b8daff;
+    }
+
+    #statusMessage.error {
+      background-color: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+
+    #loginBtn {
+      margin-top: 0px;
+      width: 80%;
+      padding: 10px;
+      font-size: 1rem;
+      background: #007bff;
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      visibility: hidden;
+      /* reserve space */
+      align-self: center;
+      transition: visibility 0.3s ease;
+      flex-shrink: 0;
+    }
+
+    #loginBtn.visible {
+      visibility: visible;
+    }
+
+    #loginBtn:hover {
+      background-color: #0056b3;
+    }
+
+    #logoutBtn {
+      margin-top: 0px;
+      width: 80%;
+      padding: 10px;
+      font-size: 1rem;
+      background: #dc3545;
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      visibility: hidden;
+      /* Hidden by default */
+      align-self: center;
+      transition: visibility 0.3s ease;
+      flex-shrink: 0;
+    }
+
+    #logoutBtn.visible {
+      visibility: visible;
+    }
+
+    #logoutBtn:hover {
+      background-color: #a71d2a;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="status-container">
+    <h2>Application Status Details</h2>
+    <div id="statusMessage"></div>
+    <div id="studentDetails" class="info-list" style="display:none;">
+      <p><label>Email:</label> <span id="email"></span></p>
+      <p><label>Full Name:</label> <span id="fullName"></span></p>
+      <p><label>Gender:</label> <span id="gender"></span></p>
+      <p><label>Phone Number:</label> <span id="phone"></span></p>
+      <p><label>Address:</label> <span id="address"></span></p>
+      <p><label>Previous School:</label> <span id="previousSchool"></span></p>
+      <p><label>Course:</label> <span id="course"></span></p>
+      <p><label>Application Status:</label> <span id="status"></span></p>
+    </div>
+    <button id="loginBtn">Go to Login</button>
+    <button id="logoutBtn">Logout</button>
+
+  </div>
+
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      const saved = localStorage.getItem('studentStatusData');
+      if (!saved) {
+        alert('No status data found. Please check your application.');
+        window.location.href = 'login.html';
+        return;
+      }
+      const data = JSON.parse(saved);
+      const details = data.details || {};
+
+      document.getElementById('email').textContent = details.email || '-';
+      document.getElementById('fullName').textContent = details.full_name || `${details.first_name || ''} ${details.last_name || ''}`.trim() || '-';
+      document.getElementById('gender').textContent = details.gender || '-';
+      document.getElementById('phone').textContent = details.phone_number || '-';
+      document.getElementById('address').textContent = details.address || '-';
+      document.getElementById('previousSchool').textContent = details.previous_school || '-';
+
+      // Simplified course display logic
+      let coursesToShow = '-';
+
+      // Check for course_applied (for approved students)
+      if (details.course_applied && details.course_applied.trim() !== '-') {
+        coursesToShow = details.course_applied;
+      } else {
+        // Gather course preferences if available
+        const prefs = [];
+        if (details.course_preference_1) prefs.push(details.course_preference_1);
+        if (details.course_preference_2) prefs.push(details.course_preference_2);
+
+        // Fallbacks
+        if (prefs.length) {
+          coursesToShow = prefs.join(' | ');
+        } else if (details.course1 || details.course2) {
+          const fallbacks = [];
+          if (details.course1) fallbacks.push(details.course1);
+          if (details.course2) fallbacks.push(details.course2);
+          coursesToShow = fallbacks.join(' | ');
+        } else if (details.course) {
+          coursesToShow = details.course;
+        }
+      }
+
+      document.getElementById('course').textContent = coursesToShow || '-';
+      document.getElementById('status').textContent = details.application_status || '-';
+
+      document.getElementById('studentDetails').style.display = 'block';
+
+      const msgDiv = document.getElementById('statusMessage');
+      const loginBtn = document.getElementById('loginBtn');
+      const logoutBtn = document.getElementById('logoutBtn');
+
+      const status = (details.application_status || '').toLowerCase();
+
+      if (status === 'approved') {
+        msgDiv.textContent = data.applicationMessage || 'Your application is approved. You can now log in.';
+        msgDiv.className = 'success';
+
+        loginBtn.classList.add('visible');
+        loginBtn.onclick = () => { window.location.href = 'login.html'; };
+
+        logoutBtn.classList.remove('visible');
+        logoutBtn.onclick = null;
+
+      } else if (status === 'rejected') {
+        msgDiv.textContent = data.applicationMessage || 'Your application has been rejected.';
+        msgDiv.className = 'error';
+
+        loginBtn.classList.remove('visible');
+        loginBtn.onclick = null;
+
+        logoutBtn.classList.add('visible');
+        logoutBtn.onclick = () => {
+          localStorage.removeItem('studentStatusData');
+          window.location.href = 'login.html';
+        };
+
+      } else if (status === 'pending' || status === 'waiting') {
+        msgDiv.textContent = data.applicationMessage || `Your application is ${status}.`;
+        msgDiv.className = 'pending';
+
+        loginBtn.classList.remove('visible');
+        loginBtn.onclick = null;
+
+        logoutBtn.classList.add('visible');
+        logoutBtn.onclick = () => {
+          localStorage.removeItem('studentStatusData');
+          window.location.href = 'login.html';
+        };
+
+      } else {
+        msgDiv.textContent = data.applicationMessage || 'Please check your application status below.';
+        msgDiv.className = '';
+
+        loginBtn.classList.remove('visible');
+        loginBtn.onclick = null;
+
+        logoutBtn.classList.remove('visible');
+        logoutBtn.onclick = null;
+      }
+
+    });
+  </script>
+</body>
+
+</html>

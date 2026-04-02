@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>College Portal - Admission Registration</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* Reset and base */
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+        Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
+      background-color: #06a1f3;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 30px 15px;
+      color: #1e293b;
+    }
+
+    .container {
+      background: #ffffffee;
+      max-width: 800px;
+      width: 100%;
+      border-radius: 16px;
+      padding: 40px 50px;
+      box-shadow: 0 12px 40px rgb(0 0 0 / 0.15);
+      overflow-y: auto;
+      max-height: 90vh;
+      scroll-behavior: smooth;
+    }
+
+    h2 {
+      text-align: center;
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 2.3rem;
+      margin-bottom: 35px;
+      letter-spacing: 1px;
+      user-select: none;
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 25px;
+    }
+
+    .section-title {
+      font-weight: 600;
+      font-size: 1.1rem;
+      color: #334155;
+      margin-bottom: 8px;
+      user-select: none;
+      border-bottom: 2px solid #2563eb;
+      padding-bottom: 6px;
+      max-width: max-content;
+    }
+
+    .row {
+      display: flex;
+      gap: 25px;
+      flex-wrap: wrap;
+    }
+
+    .col {
+      flex: 1 1 220px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    label {
+      font-weight: 600;
+      font-size: 14px;
+      margin-bottom: 6px;
+      color: #475569;
+      user-select: none;
+    }
+
+    input,
+    select,
+    textarea {
+      padding: 14px 16px;
+      font-size: 15px;
+      border-radius: 12px;
+      border: 1.8px solid #cbd5e1;
+      transition: all 0.3s ease;
+      font-family: "Inter", sans-serif;
+      color: #1e293b;
+      background: #f9fafb;
+      box-shadow: inset 1px 1px 3px #e0e7ff;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: #2563eb;
+      box-shadow: 0 0 10px #2563ebaa;
+      background: #fff;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 80px;
+      font-size: 14px;
+    }
+
+    .percentage-output {
+      margin-top: 4px;
+      font-weight: 700;
+      color: #2563eb;
+      font-size: 14px;
+      user-select: none;
+      min-height: 22px;
+    }
+
+    button {
+      margin-top: 10px;
+      background: linear-gradient(90deg, #2563eb, #1e40af);
+      color: white;
+      font-weight: 700;
+      font-size: 18px;
+      padding: 16px 0;
+      border: none;
+      border-radius: 16px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+      box-shadow: 0 8px 25px rgb(37 99 235 / 0.6);
+      user-select: none;
+      letter-spacing: 0.03em;
+    }
+
+    button:hover {
+      background: linear-gradient(90deg, #1e40af, #2563eb);
+      box-shadow: 0 12px 35px rgb(37 99 235 / 0.9);
+    }
+
+    .error {
+      color: #dc2626;
+      font-weight: 700;
+      text-align: center;
+      font-size: 15px;
+      min-height: 22px;
+      user-select: none;
+      margin-bottom: -8px;
+    }
+
+    @media (max-width: 900px) {
+      .row {
+        flex-direction: column;
+      }
+
+      .col {
+        flex: 1 1 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="container" role="main" aria-label="Admission Registration Form">
+    <h2>Admission Registration</h2>
+    <form id="registrationForm" novalidate>
+      <div id="error" class="error" role="alert" aria-live="assertive"></div>
+
+      <div class="section-title">Personal Information</div>
+      <div class="row">
+        <div class="col">
+          <label for="first_name">First Name *</label>
+          <input type="text" id="first_name" name="first_name" autocomplete="given-name" required placeholder="John"
+            aria-required="true" />
+        </div>
+        <div class="col">
+          <label for="last_name">Last Name *</label>
+          <input type="text" id="last_name" name="last_name" autocomplete="family-name" required placeholder="Doe"
+            aria-required="true" />
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col">
+          <label for="email">Email *</label>
+          <input type="email" id="email" name="email" autocomplete="email" required placeholder="example@mail.com"
+            aria-required="true" />
+        </div>
+        <div class="col">
+          <label for="phone">Phone</label>
+          <input type="tel" id="phone" name="phone" autocomplete="tel" placeholder="+91 9876543210"
+            aria-describedby="phoneHelp" />
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col">
+          <label for="password">Password *</label>
+          <input type="password" id="password" name="password" required aria-required="true"
+            placeholder="Min 8 chars with upper, lower, digit & special" />
+        </div>
+        <div class="col">
+          <label for="cpassword">Confirm Password *</label>
+          <input type="password" id="cpassword" name="cpassword" required aria-required="true"
+            placeholder="Re-enter password" />
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col">
+          <label for="dob">Date of Birth *</label>
+          <input type="date" id="dob" name="dob" required aria-required="true" max=""
+            title="Select your date of birth" />
+        </div>
+        <div class="col">
+          <label for="gender">Gender</label>
+          <select id="gender" name="gender" aria-label="Gender selection">
+            <option value="" selected disabled>Select Gender</option>
+            <option>Male</option>
+            <option>Female</option>
+            <option>Other</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="section-title">Address</div>
+      <div class="row">
+        <div class="col" style="min-width: 130px;">
+          <label for="door_no">Door No</label>
+          <input type="text" id="door_no" name="door_no" placeholder="12A" autocomplete="address-line1" />
+        </div>
+        <div class="col" style="min-width: 180px;">
+          <label for="street">Street</label>
+          <input type="text" id="street" name="street" placeholder="Main Street" autocomplete="address-line2" />
+        </div>
+        <div class="col" style="min-width: 180px;">
+          <label for="area">Area</label>
+          <input type="text" id="area" name="area" placeholder="Anna Nagar" autocomplete="address-level3" />
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col">
+          <label for="city">City</label>
+          <input type="text" id="city" name="city" placeholder="Chennai" autocomplete="address-level2" />
+        </div>
+        <div class="col">
+          <label for="state">State</label>
+          <input type="text" id="state" name="state" placeholder="Tamil Nadu" autocomplete="address-level1" />
+        </div>
+        <div class="col">
+          <label for="zip">Zip / Postal Code</label>
+          <input type="text" id="zip" name="zip" placeholder="600077" autocomplete="postal-code" />
+        </div>
+      </div>
+
+      <div class="section-title">Academic Details</div>
+      <div class="row">
+        <div class="col">
+          <label for="school">School</label>
+          <input type="text" id="school" name="school" placeholder="Previous school name" autocomplete="organization" />
+        </div>
+      </div>
+
+      <div class="row" style="align-items: flex-end;">
+        <div class="col">
+          <label for="total_marks">Total Marks</label>
+          <input type="number" min="0" id="total_marks" name="total_marks" placeholder="e.g., 500" autocomplete="off" />
+        </div>
+        <div class="col">
+          <label for="scored_marks">Marks Scored</label>
+          <input type="number" min="0" id="scored_marks" name="scored_marks" placeholder="e.g., 435"
+            autocomplete="off" />
+        </div>
+        <div class="col" style="min-width: 140px;">
+          <div id="percentage" class="percentage-output" aria-live="polite" aria-atomic="true" role="status"></div>
+        </div>
+      </div>
+
+      <div class="section-title">Course Preferences</div>
+      <div class="row">
+        <div class="col">
+          <label for="preference1">Preference 1 *</label>
+          <select id="preference1" name="preference1" required aria-required="true">
+            <option value="" disabled selected>Select Preference 1</option>
+          </select>
+        </div>
+        <div class="col">
+          <label for="preference2">Preference 2 *</label>
+          <select id="preference2" name="preference2" required aria-required="true" disabled>
+            <option value="" disabled selected>Select Preference 2</option>
+          </select>
+        </div>
+      </div>
+
+      <button id="registerBtn" type="submit">Submit Registration</button>
+    </form>
+  </main>
+
+  <script>
+    const engineeringCourses = [
+      "B.Tech Computer Science",
+      "B.Tech Electronics",
+      "B.Tech Mechanical",
+      "B.Tech Civil",
+      "B.Tech Electrical",
+      "B.Tech Chemical",
+      "B.Tech Aerospace",
+    ];
+
+    const pref1 = document.getElementById("preference1");
+    const pref2 = document.getElementById("preference2");
+    const errorDisplay = document.getElementById("error");
+    const totalInput = document.getElementById("total_marks");
+    const scoredInput = document.getElementById("scored_marks");
+    const percentageDisplay = document.getElementById("percentage");
+
+    // Populate dropdown with given options
+    function populateSelect(selectElem, options) {
+      selectElem.length = 1; // keep placeholder only
+      options.forEach(course => {
+        const option = document.createElement("option");
+        option.value = course;
+        option.textContent = course;
+        selectElem.appendChild(option);
+      });
+    }
+
+    // Initialize preference 1 dropdown
+    populateSelect(pref1, engineeringCourses);
+
+    // Update preference 2 options based on preference 1 selection
+    pref1.addEventListener("change", function () {
+      const selected = pref1.value;
+      if (selected) {
+        pref2.disabled = false;
+        const filteredOptions = engineeringCourses.filter(course => course !== selected);
+        populateSelect(pref2, filteredOptions);
+      } else {
+        pref2.disabled = true;
+        pref2.length = 1; // reset to placeholder only
+      }
+    });
+
+    // Percentage Calculator logic (if you want)
+    function calculatePercentage() {
+      errorDisplay.textContent = "";
+      const total = parseFloat(totalInput.value);
+      const scored = parseFloat(scoredInput.value);
+      if (!total || !scored) {
+        percentageDisplay.textContent = "";
+        return;
+      }
+      if (scored > total) {
+        percentageDisplay.textContent = "Marks scored cannot exceed total marks.";
+        return;
+      }
+      const percent = ((scored / total) * 100).toFixed(2);
+      percentageDisplay.textContent = `Percentage: ${percent}%`;
+    }
+    totalInput.addEventListener("input", calculatePercentage);
+    scoredInput.addEventListener("input", calculatePercentage);
+
+    // Form submission handler
+    document.getElementById("registrationForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      errorDisplay.textContent = "";
+
+      const addressData = {
+        door_no: document.getElementById("door_no").value.trim(),
+        street: document.getElementById("street").value.trim(),
+        area: document.getElementById("area").value.trim(),
+        city: document.getElementById("city").value.trim(),
+        state: document.getElementById("state").value.trim(),
+        zip: document.getElementById("zip").value.trim(),
+      };
+      const address = `${addressData.door_no}, ${addressData.street}, ${addressData.area}, ${addressData.city}, ${addressData.state} - ${addressData.zip}`;
+
+      const data = {
+        first_name: document.getElementById("first_name").value.trim(),
+        last_name: document.getElementById("last_name").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        phone_number: document.getElementById("phone").value.trim(),
+        password: document.getElementById("password").value,
+        dob: document.getElementById("dob").value,
+        gender: document.getElementById("gender").value,
+        address: address,
+        previous_school: document.getElementById("school").value.trim(),
+        total_marks: parseFloat(totalInput.value) || null,
+        scored_marks: parseFloat(scoredInput.value) || null,
+        marks_percentage: parseFloat(percentageDisplay.textContent.replace("Percentage: ", "").replace("%", "")) || null,
+        course_preference_1: pref1.value,
+        course_preference_2: pref2.value,
+      };
+
+      const cpassword = document.getElementById("cpassword").value;
+
+      if (!data.first_name || !data.last_name || !data.email || !data.password || !data.dob || !data.course_preference_1) {
+        errorDisplay.textContent = "Please fill in all required fields (*) and select course preference 1.";
+        return;
+      }
+
+      // Add your email, phone number, and password validations here as needed
+
+      if (data.password !== cpassword) {
+        errorDisplay.textContent = "Passwords do not match.";
+        return;
+      }
+
+      if ((data.total_marks && !data.scored_marks) || (!data.total_marks && data.scored_marks)) {
+        errorDisplay.textContent = "Enter both total marks and marks scored.";
+        return;
+      }
+
+      if (data.scored_marks > data.total_marks) {
+        errorDisplay.textContent = "Scored marks cannot be more than total marks.";
+        return;
+      }
+
+      try {
+        const response = await fetch("http://localhost:5000/api/apply", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+        });
+        const result = await response.json();
+
+        if (!result.success) {
+          errorDisplay.textContent = result.message || "Failed to submit application.";
+        } else {
+          alert("Application submitted successfully! Please wait for admin approval.");
+          window.location.href = "login.html";
+        }
+      } catch (error) {
+        errorDisplay.textContent = "Server error. Please try again later.";
+        console.error("Submit error:", error);
+      }
+    });
+  </script>
+
+
+
+</body>
+
+</html>
